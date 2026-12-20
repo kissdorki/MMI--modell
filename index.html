@@ -1,0 +1,694 @@
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 15px;
+            background-color: #f8fafc;
+        }
+
+        .controls-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ffffff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            width: 960px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            font-size: 14px;
+        }
+
+        .control-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .phase-badge {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .divider {
+            height: 22px;
+            width: 1px;
+            background-color: #cbd5e1;
+            margin: 0 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <!-- Fázis, szintsík, felirat kapcsoló -->
+        <div class="controls-container">
+            <span><b>Fázisok:</b></span>
+            <label class="control-group">
+                <input type="checkbox" id="p1" checked onchange="togglePhase([6, 7], this.checked)">
+                <span class="phase-badge" style="background-color: #2563eb;"></span> I. Fázis
+            </label>
+            <label class="control-group">
+                <input type="checkbox" id="p2" checked onchange="togglePhase([8, 9, 10, 11], this.checked)">
+                <span class="phase-badge" style="background-color: #eab308;"></span> II. Fázis
+            </label>
+            <label class="control-group">
+                <input type="checkbox" id="p3" checked onchange="togglePhase([12, 13], this.checked)">
+                <span class="phase-badge" style="background-color: #22c55e;"></span> III. Fázis
+            </label>
+            <label class="control-group">
+                <input type="checkbox" id="p4" checked onchange="togglePhase([14, 15], this.checked)">
+                <span class="phase-badge" style="background-color: #8c52ff;"></span> IV. Fázis
+            </label>
+
+            <div class="divider"></div>
+
+            <!-- Szintsík kapcsoló -->
+            <label class="control-group" style="color: #0f172a;">
+                <input type="checkbox" id="togglePlanes" checked onchange="togglePlanes(this.checked)">
+                <span><b>Szintsíkok</b></span>
+            </label>
+
+            <div class="divider"></div>
+
+            <!-- Tengelyfelirat kapcsoló -->
+            <label class="control-group" style="color: #0f172a;">
+                <input type="checkbox" id="toggleAxisTitles" checked onchange="toggleAxisTitles(this.checked)">
+                <span><b>Tengelyfeliratok</b></span>
+            </label>
+        </div>
+
+        <script type="text/javascript">
+            window.PlotlyConfig = {
+                MathJaxConfig: 'local'
+            };
+        </script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+        <div id="mmi-plotly-div" style="height:800px; width:1000px;"></div>
+
+        <script type="text/javascript">
+            window.PLOTLYENV = window.PLOTLYENV || {};
+
+            // I. fázis téglatest
+            var mesh_p1 = {
+                type: 'mesh3d',
+                name: 'I. Fázis',
+                x: [0.7, 3.3, 3.3, 0.7, 0.7, 3.3, 3.3, 0.7],
+                y: [0.75, 0.75, 1.25, 1.25, 0.75, 0.75, 1.25, 1.25],
+                z: [0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3],
+                i: [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 2, 2],
+                j: [1, 2, 5, 6, 1, 4, 2, 5, 3, 7, 3, 6],
+                k: [2, 3, 6, 7, 4, 5, 5, 6, 7, 4, 6, 7],
+                color: '#2563eb',
+                opacity: 0.15,
+                hoverinfo: 'name'
+            };
+            var frame_p1 = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'I. Fázis',
+                x: [0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3, 0.7, 0.7],
+                y: [0.75, 0.75, 0.75, 0.75, 0.75, 1.25, 1.25, 1.25, 1.25, 1.25, 0.75, 1.25, 0.75, 1.25, 0.75, 1.25, 0.75, 1.25],
+                z: [0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3],
+                line: {
+                    color: '#2563eb',
+                    width: 3.5
+                },
+                hoverinfo: 'name',
+                showlegend: false
+            };
+
+            // II. fázis téglatest
+            var mesh_p2_main = {
+                type: 'mesh3d',
+                name: 'II. Fázis',
+                x: [0.7, 3.3, 3.3, 0.7, 0.7, 3.3, 3.3, 0.7],
+                y: [1.75, 1.75, 2.25, 2.25, 1.75, 1.75, 2.25, 2.25],
+                z: [1.7, 1.7, 1.7, 1.7, 3.3, 3.3, 3.3, 3.3],
+                i: [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 2, 2],
+                j: [1, 2, 5, 6, 1, 4, 2, 5, 3, 7, 3, 6],
+                k: [2, 3, 6, 7, 4, 5, 5, 6, 7, 4, 6, 7],
+                color: '#eab308',
+                opacity: 0.18,
+                hoverinfo: 'name'
+            };
+            var frame_p2_main = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'II. Fázis',
+                x: [0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3, 0.7, 0.7],
+                y: [1.75, 1.75, 1.75, 1.75, 1.75, 2.25, 2.25, 2.25, 2.25, 2.25, 1.75, 2.25, 1.75, 2.25, 1.75, 2.25, 1.75, 2.25],
+                z: [1.7, 1.7, 3.3, 3.3, 1.7, 1.7, 1.7, 3.3, 3.3, 1.7, 1.7, 1.7, 1.7, 1.7, 3.3, 3.3, 3.3, 3.3],
+                line: {
+                    color: '#eab308',
+                    width: 3.5
+                },
+                hoverinfo: 'name',
+                showlegend: false
+            };
+
+            // II. fázis alsó rész
+            var mesh_p2_extra = {
+                type: 'mesh3d',
+                name: 'II. Fázis',
+                x: [2.7, 3.3, 3.3, 2.7, 2.7, 3.3, 3.3, 2.7],
+                y: [1.75, 1.75, 2.25, 2.25, 1.75, 1.75, 2.25, 2.25],
+                z: [0.7, 0.7, 0.7, 0.7, 1.3, 1.3, 1.3, 1.3],
+                i: [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 2, 2],
+                j: [1, 2, 5, 6, 1, 4, 2, 5, 3, 7, 3, 6],
+                k: [2, 3, 6, 7, 4, 5, 5, 6, 7, 4, 6, 7],
+                color: '#eab308',
+                opacity: 0.18,
+                hoverinfo: 'name',
+                showlegend: false
+            };
+            var frame_p2_extra = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'II. Fázis',
+                x: [2.7, 3.3, 3.3, 2.7, 2.7, 2.7, 3.3, 3.3, 2.7, 2.7, 2.7, 2.7, 3.3, 3.3, 3.3, 3.3, 2.7, 2.7],
+                y: [1.75, 1.75, 1.75, 1.75, 1.75, 2.25, 2.25, 2.25, 2.25, 2.25, 1.75, 2.25, 1.75, 2.25, 1.75, 2.25, 1.75, 2.25],
+                z: [0.7, 0.7, 1.3, 1.3, 0.7, 0.7, 0.7, 1.3, 1.3, 0.7, 0.7, 0.7, 0.7, 0.7, 1.3, 1.3, 1.3, 1.3],
+                line: {
+                    color: '#eab308',
+                    width: 3.5
+                },
+                hoverinfo: 'name',
+                showlegend: false
+            };
+
+            // III. fázis téglatest
+            var mesh_p3 = {
+                type: 'mesh3d',
+                name: 'III. Fázis',
+                x: [0.7, 3.3, 3.3, 2.7, 2.7, 0.7, 0.7, 3.3, 3.3, 2.7, 2.7, 0.7],
+                y: [2.75, 2.75, 2.75, 2.75, 2.75, 2.75, 3.25, 3.25, 3.25, 3.25, 3.25, 3.25],
+                z: [0.7, 0.7, 3.3, 3.3, 1.3, 1.3, 0.7, 0.7, 3.3, 3.3, 1.3, 1.3],
+                i: [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
+                j: [1, 6, 2, 7, 3, 8, 4, 9, 5, 10, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11],
+                k: [6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0],
+                color: '#22c55e',
+                opacity: 0.18,
+                hoverinfo: 'name'
+            };
+            var frame_p3 = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'III. Fázis',
+                x: [0.7, 3.3, 3.3, 2.7, 2.7, 0.7, 0.7, 0.7, 3.3, 3.3, 2.7, 2.7, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3, 2.7, 2.7, 0.7, 0.7],
+                y: [2.75, 2.75, 2.75, 2.75, 2.75, 2.75, 2.75, 3.25, 3.25, 3.25, 3.25, 3.25, 3.25, 3.25, 2.75, 3.25, 2.75, 3.25, 2.75, 3.25, 2.75, 3.25, 2.75, 3.25],
+                z: [0.7, 0.7, 3.3, 3.3, 1.3, 1.3, 0.7, 0.7, 0.7, 3.3, 3.3, 1.3, 1.3, 0.7, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 1.3, 1.3, 0.7, 0.7],
+                line: {
+                    color: '#22c55e',
+                    width: 4
+                },
+                hoverinfo: 'name',
+                showlegend: false
+            };
+
+            // IV. fázis téglatest
+            var mesh_p4 = {
+                type: 'mesh3d',
+                name: 'IV. Fázis',
+                x: [2.7, 4.3, 4.3, 2.7, 2.7, 4.3, 4.3, 2.7],
+                y: [3.75, 3.75, 4.25, 4.25, 3.75, 3.75, 4.25, 4.25],
+                z: [0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3],
+                i: [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 2, 2],
+                j: [1, 2, 5, 6, 1, 4, 2, 5, 3, 7, 3, 6],
+                k: [2, 3, 6, 7, 4, 5, 5, 6, 7, 4, 6, 7],
+                color: '#8c52ff',
+                opacity: 0.18,
+                hoverinfo: 'name'
+            };
+            var frame_p4 = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'IV. Fázis',
+                x: [2.7, 4.3, 4.3, 2.7, 2.7, 2.7, 4.3, 4.3, 2.7, 2.7, 2.7, 2.7, 4.3, 4.3, 4.3, 4.3, 2.7, 2.7],
+                y: [3.75, 3.75, 3.75, 3.75, 3.75, 4.25, 4.25, 4.25, 4.25, 4.25, 3.75, 4.25, 3.75, 4.25, 3.75, 4.25, 3.75, 4.25],
+                z: [0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 3.3, 3.3, 0.7, 0.7, 0.7, 0.7, 0.7, 3.3, 3.3, 3.3, 3.3],
+                line: {
+                    color: '#8c52ff',
+                    width: 3.5
+                },
+                hoverinfo: 'name',
+                showlegend: false
+            };
+
+            // 12 csomópont
+            var all_12_nodes = {
+                type: 'scatter3d',
+                mode: 'markers+text',
+                name: 'Csomópontok (12)',
+                x: [
+                    1, 2, 3, 4, // Egyéni szint 
+                    1, 2, 3, 4, // Szervezeti szint
+                    1, 2, 3, 4 // Üzleti szint
+                ],
+                y: [
+                    1, 2, 3, 4,
+                    1, 2, 3, 4,
+                    1, 2, 3, 4
+                ],
+                z: [
+                    1, 1, 1, 1,
+                    2, 2, 2, 2,
+                    3, 3, 3, 3
+                ],
+                text: [
+                    "<b>Egyéni szereplők</b>", "<b>Kognitív tényezők</b>", "<b>Egyéni folyamatok</b>", "<b>Egyéni eredmények</b>",
+                    "<b>Szervezeti szereplők</b>", "<b>Erőforrások, képességek</b>", "<b>Szervezeti folyamatok</b>", "<b>Szervezeti eredmények</b>",
+                    "<b>Üzleti szereplők</b>", "<b>Üzleti tényezők</b>", "<b>Üzleti folyamatok</b>", "<b>Üzleti eredmények</b>"
+                ],
+                hovertext: [
+                    "<b>Egyéni szereplők</b><br>• munkavállalók<br>• szakági tervezők<br>• BIM modellezők, koordinátorok<br>• PM",
+                    "<b>Kognitív, affektív tényezők</b><br>• problémamegoldás<br>• kreativitás<br>• motiváció<br>• nyitottság",
+                    "<b>Egyéni folyamatok</b><br>• 1) tanulás, oktatás: ISO 19650, CDE<br>• 2) újratanulás: LOIN modellezés, szakmai tudás felülvizsgálata<br>• 3) leválás: régi beidegződések elhagyása<br>• 4) önellenőrzés: belső minőségellenőrzés, BCF",
+                    "<b>Egyéni eredmények</b><br>• új ismeretek, digitális készségek<br>• átlátható feladatok<br>• hatékonyabb munka<br>• munkahelyi elégedettség<br>• karrierfejlődés",
+
+                    "<b>Szervezeti szereplők</b><br>• felsővezetők<br>• minőségirányítási csapat<br>• BIM manager-ek",
+                    "<b>Erőforrások, képességek</b><br>• CDE<br>• ütközésvizsgálat<br>• RACI<br>• template <br>• szoftver, IT<br>• képzési program",
+                    "<b>Szervezeti folyamatok</b><br>• 1) érzékelés: helyzet, hiányelemzés<br>• 2) alkalmazkodás: standardizálás, pilot<br>• 3) átalakulás: belső audit, vállalatra kiterjesztés",
+                    "<b>Szervezeti eredmények</b><br>• digitális termékekek, folyamatok fejlesztése<br>• automatizálás bevezetése<br>• jobb döntéshozatal<br>• ISO 19650 tanúsítvány",
+
+                    "<b>Üzleti szereplők</b><br>• megrendelő<br>• egyetem<br>• tanúsító cég<br>• tanácsadó cég<br>• alvállalkozó",
+                    "<b>Üzleti tényezők</b><br>• ISO 19650<br>• nyílt adatszabványok<br>• osztályozási rendszer<br>•CDE",
+                    "<b>Üzleti folyamatok</b><br>• értékteremtés: CDE, PIM, AIM<br>• összehangolás: EIR, BEP, MIDP<br>• mobilizáció: CDE, IFC",
+                    "<b>Üzleti eredmények</b><br>• átlátható audit<br>• ipari versenyképesség<br>• hosszú távú növekedés<br>• munkahelyteremtés"
+                ],
+                textposition: 'top center',
+                hoverinfo: 'text',
+                showlegend: false,
+                marker: {
+                    size: 11,
+                    color: [
+                        '#5c88d6', '#5c88d6', '#5c88d6', '#5c88d6', // Egyéni szint csomópontok
+                        '#f97316', '#f97316', '#f97316', '#f97316', // Szervezeti szint csomópontok
+                        '#059669', '#059669', '#059669', '#059669'  // Üzleti szint csomópontok
+                    ]
+                }
+            };
+
+            // Vízszintes szintsíkok
+            var plane_ind = {
+                type: 'mesh3d',
+                name: '1: Egyéni szint',
+                x: [0.5, 4.5, 4.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5],
+                z: [1, 1, 1, 1],
+                color: '#5c88d6',
+                opacity: 0.12,
+                hoverinfo: 'none'
+            };
+            var line_ind = {
+                type: 'scatter3d',
+                mode: 'lines',
+                showlegend: false,
+                x: [0.5, 4.5, 4.5, 0.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5, 0.5],
+                z: [1, 1, 1, 1, 1],
+                line: {
+                    color: '#5c88d6',
+                    width: 3
+                }
+            };
+
+            var plane_org = {
+                type: 'mesh3d',
+                name: '2: Szervezeti szint',
+                x: [0.5, 4.5, 4.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5],
+                z: [2, 2, 2, 2],
+                color: '#f97316',
+                opacity: 0.12,
+                hoverinfo: 'none'
+            };
+            var line_org = {
+                type: 'scatter3d',
+                mode: 'lines',
+                showlegend: false,
+                x: [0.5, 4.5, 4.5, 0.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5, 0.5],
+                z: [2, 2, 2, 2, 2],
+                line: {
+                    color: '#f97316',
+                    width: 3
+                }
+            };
+
+            var plane_biz = {
+                type: 'mesh3d',
+                name: '3: Üzleti szint',
+                x: [0.5, 4.5, 4.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5],
+                z: [3, 3, 3, 3],
+                color: '#059669',
+                opacity: 0.08,
+                hoverinfo: 'none'
+            };
+            var line_biz = {
+                type: 'scatter3d',
+                mode: 'lines',
+                showlegend: false,
+                x: [0.5, 4.5, 4.5, 0.5, 0.5],
+                y: [0.5, 0.5, 4.5, 4.5, 0.5],
+                z: [3, 3, 3, 3, 3],
+                line: {
+                    color: '#059669',
+                    width: 3
+                }
+            };
+
+            // Szereplői beágyazottság
+            var rel_embed_actors = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Szereplői beágyazottság',
+                x: [1, 1, 1],
+                y: [1, 1, 1],
+                z: [1, 2, 3],
+                line: {
+                    color: '#7b49d8',
+                    width: 6
+                },
+                hoverinfo: 'name'
+            };
+
+            // Szabvány beágyazódás
+            var rel_embed_std_1 = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Szabvány beágyazódás',
+                legendgroup: 'szabvany',
+                x: [2, 2, 2],
+                y: [2, 2, 2],
+                z: [3, 2, 1],
+                line: {
+                    color: '#dc2626',
+                    width: 5,
+                    dash: 'dash'
+                },
+                hoverinfo: 'name'
+            };
+            var rel_embed_std_2 = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Szabvány beágyazódás',
+                legendgroup: 'szabvany',
+                showlegend: false,
+                x: [2, 3],
+                y: [2, 3],
+                z: [2, 1],
+                line: {
+                    color: '#dc2626',
+                    width: 5,
+                    dash: 'dash'
+                },
+                hoverinfo: 'name'
+            };
+
+            // CDE folyamatmenedzsment
+            var rel_work = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'CDE folyamatmenedzsment',
+                x: [3, 3, 3],
+                y: [3, 3, 3],
+                z: [1, 2, 3],
+                line: {
+                    color: '#059669',
+                    width: 6
+                },
+                hoverinfo: 'name'
+            };
+
+            // Láncreakció 
+            var rel_chain_org = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Láncreakció',
+                legendgroup: 'lancreakcio',
+                x: [1, 2, 3, 4],
+                y: [1, 2, 3, 4],
+                z: [2, 2, 2, 2],
+                line: {
+                    color: '#f97316',
+                    width: 5
+                },
+                hoverinfo: 'name'
+            };
+            var rel_chain_biz = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'láncreakció',
+                legendgroup: 'lancreakcio',
+                showlegend: false,
+                x: [1, 2, 3, 4],
+                y: [1, 2, 3, 4],
+                z: [3, 3, 3, 3],
+                line: {
+                    color: '#f97316',
+                    width: 5
+                },
+                hoverinfo: 'name'
+            };
+
+            // Audit visszacsatolás
+            var rel_audit_org = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Audit visszacsatolás',
+                legendgroup: 'audit',
+                x: [4, 3, 2],
+                y: [4, 3, 2],
+                z: [2, 2, 2],
+                line: {
+                    color: '#1e40af',
+                    width: 5,
+                    dash: 'dot'
+                },
+                hoverinfo: 'name'
+            };
+            var rel_audit_ind = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Audit visszacsatolás',
+                legendgroup: 'audit',
+                showlegend: false,
+                x: [4, 3],
+                y: [4, 3],
+                z: [2, 1],
+                line: {
+                    color: '#1e40af',
+                    width: 5,
+                    dash: 'dot'
+                },
+                hoverinfo: 'name'
+            };
+
+            // Személyes kapcsolat
+            var rel_personal = {
+                type: 'scatter3d',
+                mode: 'lines',
+                name: 'Személyes kapcsolat',
+                x: [1, 2, 1],
+                y: [1, 2, 1],
+                z: [2, 1, 1],
+                line: {
+                    color: '#ec4899',
+                    width: 5
+                },
+                hoverinfo: 'name'
+            };
+
+            // Törésvonal
+            var rel_matrix_mismatch = {
+                type: 'scatter3d',
+                mode: 'lines+markers',
+                name: 'Törésvonal',
+                x: [3, 3, 3],
+                y: [3, 2, 1],
+                z: [3, 2, 1],
+                line: {
+                    color: '#06b6d4',
+                    width: 7
+                },
+                marker: {
+                    size: 8,
+                    color: '#06b6d4'
+                },
+                hoverinfo: 'name'
+            };
+
+            var traces = [
+                // 0-5: Szintsíkok
+                plane_ind, line_ind, plane_org, line_org, plane_biz, line_biz,
+
+                // 6, 7: I. fázis 
+                mesh_p1, frame_p1,
+
+                // 8, 9, 10, 11: II. fázis
+                mesh_p2_main, frame_p2_main, mesh_p2_extra, frame_p2_extra,
+
+                // 12, 13: III. fázis
+                mesh_p3, frame_p3,
+
+                // 14, 15: IV. fázis
+                mesh_p4, frame_p4,
+
+                // 16: 12 csomópont
+                all_12_nodes,
+
+                // 17-25: Kapcsolatok
+                rel_embed_actors, 
+                rel_embed_std_1, rel_embed_std_2, 
+                rel_work, 
+                rel_chain_org, rel_chain_biz, 
+                rel_audit_org, rel_audit_ind, 
+                rel_personal, 
+                rel_matrix_mismatch
+            ];
+
+            function togglePhase(traceIndices, isVisible) {
+                Plotly.restyle('mmi-plotly-div', {
+                    visible: isVisible ? true : false
+                }, traceIndices);
+            }
+
+            // Szintsíkok kapcsoló
+            function togglePlanes(isVisible) {
+                Plotly.restyle('mmi-plotly-div', {
+                    visible: isVisible ? true : false
+                }, [0, 1, 2, 3, 4, 5]);
+            }
+
+            // Tengelyfelirat kapcsoló
+            function toggleAxisTitles(isVisible) {
+                var titleX = isVisible ? "<b>Dimenziók</b>" : "";
+                var titleY = isVisible ? "<b>Fázisok</b>" : "";
+                var titleZ = isVisible ? "<b>Szintek</b>" : "";
+
+                Plotly.relayout('mmi-plotly-div', {
+                    'scene.xaxis.title.text': titleX,
+                    'scene.yaxis.title.text': titleY,
+                    'scene.zaxis.title.text': titleZ
+                });
+            }
+
+            // Ház - alapnézet
+            var customCamera = {
+                eye: {
+                    x: 1.85,
+                    y: -2.15,
+                    z: 1.25
+                },
+                center: { x: 0, y: 0, z: 0 },
+                up: { x: 0, y: 0, z: 1 }
+            };
+
+            var layout = {
+                title: {
+                    text: "<b>MMI modell</b>",
+                    font: {
+                        size: 18
+                    }
+                },
+                scene: {
+                    xaxis: {
+                        title: {
+                            text: "<b>Dimenziók</b>",
+                            font: {
+                                size: 14
+                            }
+                        },
+                        tickvals: [1, 2, 3, 4],
+                        ticktext: ["1: Szereplők", "2: Tényezők", "3: Folyamatok", "4: Eredmények"],
+                        range: [0.2, 4.8],
+                        backgroundcolor: "#f8fafc",
+                        gridcolor: "#cbd5e1"
+                    },
+                    yaxis: {
+                        title: {
+                            text: "<b>Fázisok</b>",
+                            font: {
+                                size: 14
+                            }
+                        },
+                        tickvals: [1, 2, 3, 4],
+                        ticktext: ["I. Fázis", "II. Fázis", "III. Fázis", "IV. Fázis"],
+                        range: [0.2, 4.8],
+                        backgroundcolor: "#f8fafc",
+                        gridcolor: "#cbd5e1"
+                    },
+                    zaxis: {
+                        title: {
+                            text: "<b>Szintek</b>",
+                            font: {
+                                size: 14
+                            }
+                        },
+                        tickvals: [1, 2, 3],
+                        ticktext: ["1: Egyéni szint", "2: Szervezeti szint", "3: Üzleti szint"],
+                        range: [0.2, 3.8],
+                        backgroundcolor: "#f8fafc",
+                        gridcolor: "#cbd5e1"
+                    },
+                    camera: customCamera
+                },
+                margin: {
+                    l: 10,
+                    r: 10,
+                    b: 10,
+                    t: 40
+                },
+                showlegend: true,
+                legend: {
+                    x: 0.02,
+                    y: 0.98
+                }
+            };
+
+            if (document.getElementById("mmi-plotly-div")) {
+                Plotly.newPlot("mmi-plotly-div", traces, layout, {
+                    responsive: true
+                }).then(function() {
+                    var gd = document.getElementById("mmi-plotly-div");
+                    
+                    gd.on('plotly_buttonclicked', function(data) {
+                        if (data && data.button && data.button.name === 'Reset Camera') {
+                            Plotly.relayout(gd, { 'scene.camera': customCamera });
+                        }
+                    });
+
+                    setTimeout(function() {
+                        var homeButton = gd.querySelector('.modebar-btn[data-title*="Reset"]');
+                        if (homeButton) {
+                            homeButton.addEventListener('click', function(e) {
+                                e.stopImmediatePropagation();
+                                Plotly.relayout(gd, { 'scene.camera': customCamera });
+                            }, true);
+                        }
+                    }, 500);
+                });
+            }
+        </script>
+    </div>
+</body>
+
+</html>
